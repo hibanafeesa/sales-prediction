@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h2>Analytics</h2>
+<canvas id="chart"></canvas>
+
+<script>
+fetch("/chart-data")
+.then(r=>r.json())
+.then(d=>{
+new Chart(document.getElementById("chart"),{
+type:"line",
+data:{labels:d.labels,datasets:[{label:"Sales",data:d.sales}]}
+});
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sales Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family: 'Segoe UI';
+    background: linear-gradient(120deg,#eef2f3,#ffffff);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width:230px;
+    height:100vh;
+    position:fixed;
+    background:#2c3e50;
+    padding:20px;
+}
+
+.sidebar h4 {
+    color:white;
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.sidebar a {
+    display:block;
+    color:white;
+    padding:12px;
+    border-radius:8px;
+    text-decoration:none;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background:#34495e;
+}
+
+/* MAIN */
+.main {
+    margin-left:240px;
+    padding:30px;
+}
+
+/* CARDS */
+.card {
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    border:none;
+}
+
+/* KPI */
+.kpi {text-align:center;}
+.kpi h5 {color:gray;}
+.kpi h3 {font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h4>📊 Sales AI</h4>
+<a href="/" class="active">🏠 Home</a>
+<a href="/dashboard">📈 Analytics</a>
+<a href="/logout">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+<h3>📊 Sales Prediction Dashboard</h3>
+<p class="text-muted">Analyze and predict sales performance</p>
+
+<!-- KPI -->
+<div class="row mb-4">
+<div class="col-md-3"><div class="card p-3 kpi"><h5>Total</h5><h3 id="total">0</h3></div></div>
+<div class="col-md-3"><div class="card p-3 kpi"><h5>Average</h5><h3 id="avg">0</h3></div></div>
+<div class="col-md-3"><div class="card p-3 kpi"><h5>Max</h5><h3 id="max">0</h3></div></div>
+<div class="col-md-3"><div class="card p-3 kpi"><h5>Records</h5><h3 id="count">0</h3></div></div>
+</div>
+
+<!-- FORM -->
+<div class="card p-4 mb-4">
+<form method="POST" action="/predict" class="row g-3">
+<input class="form-control col" name="marketing" placeholder="Marketing" required>
+<input class="form-control col" name="visits" placeholder="Visits" required>
+<input class="form-control col" name="price" placeholder="Price" required>
+<button class="btn btn-primary mt-2">Predict</button>
+</form>
+</div>
+
+{% if prediction %}
+<div class="card p-4 text-center mb-4">
+<h5>Predicted Sales</h5>
+<h1 class="text-primary">{{prediction}}</h1>
+<ul class="text-start mt-3">
+{% for i in insights %}
+<li>{{i}}</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+
+<!-- CHARTS -->
+<div class="row">
+<div class="col-md-6">
+<div class="card p-3">
+<h6 class="text-center">📈 Sales Trend</h6>
+<canvas id="trendChart"></canvas>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card p-3">
+<h6 class="text-center">📊 Marketing vs Sales</h6>
+<canvas id="barChart"></canvas>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+fetch("/chart-data")
+.then(r=>r.json())
+.then(d=>{
+
+const sales = d.sales || [];
+const labels = d.labels || [];
+const marketing = d.marketing || [];
+
+// SAFE KPI
+const total = sales.length ? sales.reduce((a,b)=>a+b,0) : 0;
+const avg = sales.length ? total/sales.length : 0;
+const max = sales.length ? Math.max(...sales) : 0;
+const count = sales.length;
+
+document.getElementById("total").innerText = total.toLocaleString();
+document.getElementById("avg").innerText = avg.toLocaleString();
+document.getElementById("max").innerText = max.toLocaleString();
+document.getElementById("count").innerText = count;
+
+// NO DATA HANDLING
+if(sales.length === 0){
+document.getElementById("trendChart").parentElement.innerHTML = "<p>No data yet</p>";
+document.getElementById("barChart").parentElement.innerHTML = "<p>No data yet</p>";
+return;
+}
+
+// CHARTS
+new Chart(document.getElementById("trendChart"),{
+type:"line",
+data:{labels:labels,datasets:[{label:"Sales",data:sales}]}
+});
+
+new Chart(document.getElementById("barChart"),{
+type:"bar",
+data:{labels:marketing,datasets:[{label:"Sales",data:sales}]}
+});
+
+});
+</script>
+
+</body>
+</html>
